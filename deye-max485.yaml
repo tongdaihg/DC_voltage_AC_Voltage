@@ -1,0 +1,2746 @@
+# Board: Generic ESP32 Board (Generic)
+# Definition: definitions/boards/generic-esp32/manifest.yaml
+
+esphome:
+  name: deye-max485
+  friendly_name: Deye_Max485
+
+esp32:
+  variant: esp32
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: "OuIoyy6miqZNdoZRD8PyKTrsFTpeu1ap8Kn5ea2FmqM="
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: Deye_Max485
+    password: "12345678"
+
+captive_portal:
+uart:
+  id: uart_modbus
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+  baud_rate: 9600
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+
+modbus:
+  id: modbus1
+  uart_id: uart_modbus
+  send_wait_time: 200ms
+  flow_control_pin: GPIO4
+
+modbus_controller:
+  - id: deye
+    modbus_id: modbus1
+    address: 1
+    update_interval: 10s
+    command_throttle: 500ms
+
+# Ghi chú:
+# - Address dùng đúng địa chỉ register trong PDU Modbus, KHÔNG cộng 40001.
+# - File này ưu tiên các thanh ghi R / Read-only và các thông số vận hành của inverter lưu trữ/hybrid Deye.
+# - Các thanh ghi cấu hình R/W nguy hiểm không được tạo thành number/switch để tránh vô tình ghi sai cấu hình biến tần.
+
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Device Type"
+    address: 0
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Modbus Address"
+    address: 1
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Protocol Version Raw"
+    address: 2
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Rated Power Low Word Raw"
+    address: 16
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Rated Power High Word Raw"
+    address: 17
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye MPPT Number And Phases Raw"
+    address: 18
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Run State"
+    id: deye_run_state
+    address: 59
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Day Active Energy"
+    address: 60
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Day Reactive Energy"
+    address: 61
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "kvarh"
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Today Generator Energy"
+    address: 62
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Total Active Energy"
+    address: 63
+    register_type: holding
+    value_type: U_DWORD_R
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Month PV Energy"
+    address: 65
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Month Load Energy"
+    address: 66
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Month Grid Sell Energy"
+    address: 67
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Year PV Energy"
+    address: 68
+    register_type: holding
+    value_type: U_DWORD_R
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Day Battery Charge Energy"
+    address: 70
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Day Battery Discharge Energy"
+    address: 71
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Total Battery Charge Energy"
+    address: 72
+    register_type: holding
+    value_type: U_DWORD_R
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Total Battery Discharge Energy"
+    address: 74
+    register_type: holding
+    value_type: U_DWORD_R
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Day Grid Buy Energy"
+    address: 76
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Day Grid Sell Energy"
+    address: 77
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Total Grid Buy Energy"
+    address: 78
+    register_type: holding
+    value_type: U_DWORD_R
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Frequency"
+    address: 79
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "Hz"
+    device_class: frequency
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Total Grid Sell Energy"
+    address: 81
+    register_type: holding
+    value_type: U_DWORD_R
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Generator Daily Operating Time"
+    address: 83
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "h"
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Day Load Energy"
+    address: 84
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Total Load Energy"
+    address: 85
+    register_type: holding
+    value_type: U_DWORD_R
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Year Load Energy"
+    address: 87
+    register_type: holding
+    value_type: U_DWORD_R
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye DC Transformer Temperature"
+    address: 90
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye AC Radiator Temperature Raw"
+    address: 91
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Total Generator Energy"
+    address: 92
+    register_type: holding
+    value_type: U_DWORD_R
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Power Factor Raw"
+    address: 93
+    register_type: holding
+    value_type: U_WORD
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye SD Card Status"
+    address: 94
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye History PV Energy"
+    address: 96
+    register_type: holding
+    value_type: U_DWORD_R
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Year Grid Sell Energy"
+    address: 98
+    register_type: holding
+    value_type: U_DWORD_R
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Other Test Flag Bits"
+    address: 100
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Warning Word 1"
+    address: 101
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Warning Word 2"
+    address: 102
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Fault Word 1"
+    address: 103
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Fault Word 2"
+    address: 104
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Fault Word 3"
+    address: 105
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Fault Word 4"
+    address: 106
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Corrected Battery Capacity"
+    address: 107
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "Ah"
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Day PV Energy"
+    address: 108
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV1 Voltage"
+    address: 109
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV1 Current"
+    address: 110
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV2 Voltage"
+    address: 111
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV2 Current"
+    address: 112
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV3 Voltage"
+    address: 113
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV3 Current"
+    address: 114
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV4 Voltage"
+    address: 115
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV4 Current"
+    address: 116
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Alarm Status 1"
+    address: 117
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Alarm Status 2"
+    address: 118
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV Damage Status"
+    address: 119
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Side Voltage L1 N"
+    address: 150
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Side Voltage L2 N"
+    address: 151
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Side Voltage L1 L2"
+    address: 152
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Relay Middle Voltage L1 L2"
+    address: 153
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Inverter Output Voltage L1 N"
+    address: 154
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Inverter Output Voltage L2 N"
+    address: 155
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Inverter Output Voltage L1 L2"
+    address: 156
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Load Voltage L1"
+    address: 157
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Load Voltage L2"
+    address: 158
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Side Current L1"
+    address: 160
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Side Current L2"
+    address: 161
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye External Limiter Current L1"
+    address: 162
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye External Limiter Current L2"
+    address: 163
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Inverter Output Current L1"
+    address: 164
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Inverter Output Current L2"
+    address: 165
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Gen Micro Inverter Input Power"
+    address: 166
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Side Power L1"
+    address: 167
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Side Power L2"
+    address: 168
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Total Power"
+    address: 169
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid External Limiter 1 Power"
+    address: 170
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid External Limiter 2 Power"
+    address: 171
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid External Total Power"
+    address: 172
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Inverter Output Power L1"
+    address: 173
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Inverter Output Power L2"
+    address: 174
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Inverter Output Total Power"
+    address: 175
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Load Side Power L1"
+    address: 176
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Load Side Power L2"
+    address: 177
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Load Side Total Power"
+    address: 178
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Load Current L1"
+    address: 179
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Load Current L2"
+    address: 180
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Gen Port Voltage"
+    address: 181
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Temperature Raw Offset"
+    address: 182
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Voltage"
+    address: 183
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery SOC"
+    address: 184
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    device_class: battery
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Status"
+    address: 185
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV1 Input Power"
+    address: 186
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV2 Input Power"
+    address: 187
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV3 Input Power"
+    address: 188
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye PV4 Input Power"
+    address: 189
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Output Power"
+    address: 190
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Output Current"
+    address: 191
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Load Frequency"
+    address: 192
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "Hz"
+    device_class: frequency
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Inverter Output Frequency"
+    address: 193
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "Hz"
+    device_class: frequency
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Side Relay Status"
+    address: 194
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Generator Side Relay Status"
+    address: 195
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Generator Port Frequency"
+    address: 196
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "Hz"
+    device_class: frequency
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Control Mode"
+    address: 200
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Equalization Voltage"
+    address: 201
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Absorption Voltage"
+    address: 202
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Float Voltage"
+    address: 203
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Capacity Setting"
+    address: 204
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "Ah"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Empty Voltage"
+    address: 205
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Zero Export Power"
+    address: 206
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Equalization Day Cycle"
+    address: 207
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "d"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Equalization Time"
+    address: 208
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "h"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.5
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Max Charge Current"
+    address: 210
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Max Discharge Current"
+    address: 211
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Operates According To"
+    address: 213
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Battery Wake Up Sign"
+    address: 214
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Resistance"
+    address: 215
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "mΩ"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Charging Efficiency"
+    address: 216
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Shutdown SOC"
+    address: 217
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Restart SOC"
+    address: 218
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Low SOC"
+    address: 219
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Shutdown Voltage"
+    address: 220
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Restart Voltage"
+    address: 221
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Battery Low Voltage"
+    address: 222
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Generator Max Operating Time"
+    address: 223
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "h"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Generator Cooling Time"
+    address: 224
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "h"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Generator Charge Start Voltage"
+    address: 225
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Generator Charge Start SOC"
+    address: 226
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Generator Battery Charge Current"
+    address: 227
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Charge Start Voltage"
+    address: 228
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Charge Start SOC"
+    address: 229
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Battery Charge Current"
+    address: 230
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Generator Charge Enable"
+    address: 231
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Charge Enable"
+    address: 232
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Solar Input As PSU"
+    address: 233
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Force Generator As Load"
+    address: 234
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Generator Input Mode"
+    address: 235
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye SmartLoad OFF Battery Voltage"
+    address: 236
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye SmartLoad OFF Battery SOC"
+    address: 237
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye SmartLoad ON Battery Voltage"
+    address: 238
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye SmartLoad ON Battery SOC"
+    address: 239
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Minimum Solar Power To Start Generator"
+    address: 241
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Energy Management Mode"
+    address: 243
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Limit Control Function"
+    address: 244
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Connection Max Power Limit"
+    address: 245
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Solar Sell"
+    address: 247
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Time Of Use Selling Enabled"
+    address: 248
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Time Point 1"
+    address: 250
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Time Point 2"
+    address: 251
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Time Point 3"
+    address: 252
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Time Point 4"
+    address: 253
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Time Point 5"
+    address: 254
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Time Point 6"
+    address: 255
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Power Point 1"
+    address: 256
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Power Point 2"
+    address: 257
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Power Point 3"
+    address: 258
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Power Point 4"
+    address: 259
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Power Point 5"
+    address: 260
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Power Point 6"
+    address: 261
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Voltage Point 1"
+    address: 262
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Voltage Point 2"
+    address: 263
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Voltage Point 3"
+    address: 264
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Voltage Point 4"
+    address: 265
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Voltage Point 5"
+    address: 266
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Voltage Point 6"
+    address: 267
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU SOC Point 1"
+    address: 268
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU SOC Point 2"
+    address: 269
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU SOC Point 3"
+    address: 270
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU SOC Point 4"
+    address: 271
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU SOC Point 5"
+    address: 272
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU SOC Point 6"
+    address: 273
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Charge Enable Point 1"
+    address: 274
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Charge Enable Point 2"
+    address: 275
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Charge Enable Point 3"
+    address: 276
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Charge Enable Point 4"
+    address: 277
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Charge Enable Point 5"
+    address: 278
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye TOU Charge Enable Point 6"
+    address: 279
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Microinverter Export To Grid Cutoff"
+    address: 280
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Restore Connection Time"
+    address: 282
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "s"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Solar Arc Fault Mode"
+    address: 283
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Mode"
+    address: 284
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Frequency Setting"
+    address: 285
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Type Setting"
+    address: 286
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Voltage High Protection"
+    address: 287
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Voltage Low Protection"
+    address: 288
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Frequency High Protection"
+    address: 289
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "Hz"
+    device_class: frequency
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Grid Frequency Low Protection"
+    address: 290
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "Hz"
+    device_class: frequency
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Generator Connect To Grid Input"
+    address: 291
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye GEN Peak Shaving Power"
+    address: 292
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye GRID Peak Shaving Power"
+    address: 293
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye SmartLoad Open Delay"
+    address: 294
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "min"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Output PF Setting"
+    address: 295
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye UPS Time"
+    address: 310
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "s"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Charge Voltage"
+    address: 312
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Discharge Voltage"
+    address: 313
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Charge Current Limiting"
+    address: 314
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Discharge Current Limiting"
+    address: 315
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Real Time Capacity"
+    address: 316
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Real Time Voltage"
+    address: 317
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    device_class: voltage
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Real Time Current"
+    address: 318
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Real Time Temperature Raw Offset"
+    address: 319
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Max Charge Current Limit"
+    address: 320
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Max Discharge Current Limit"
+    address: 321
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "A"
+    device_class: current
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+    filters:
+      - multiply: 1
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Battery Alarm Position"
+    address: 322
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Battery Fault Location"
+    address: 323
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Battery Symbol 2"
+    address: 324
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Lithium Battery Type"
+    address: 325
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye Ex Meter CT"
+    address: 326
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: deye
+    name: "Deye CT Ratio"
+    address: 327
+    register_type: holding
+    value_type: U_WORD
+    state_class: measurement
+    entity_category: diagnostic
+    disabled_by_default: true
+    accuracy_decimals: 0
+
+
+text_sensor:
+  - platform: template
+    name: "Deye Run State Text"
+    lambda: |-
+      if (!id(deye_run_state).has_state()) return {};
+      int s = (int) id(deye_run_state).state;
+      switch (s) {
+        case 0: return std::string("Standby");
+        case 1: return std::string("Self-check");
+        case 2: return std::string("Normal");
+        case 3: return std::string("Warning");
+        case 4: return std::string("Fault");
+        default: return std::string("Unknown");
+      }
+    update_interval: 10s
